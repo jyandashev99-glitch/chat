@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Chat | {{ request.user.username }}</title>
+    <style>
+        :root { 
+            --primary: #075e54; 
+            --secondary: #128c7e; 
+            --bg: #efe7dd; 
+            --sent: #dcf8c6; 
+            --white: #ffffff;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background-color: #f0f2f5; 
+            margin: 0; 
+            display: flex; 
+            height: 100vh; 
+            width: 100vw; 
+            overflow: hidden; 
+        }
+        
+        .chat-wrapper { 
+            width: 100%; 
+            height: 100vh; 
+            background: var(--bg); 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        /* Header */
+        .chat-header { 
+            background: var(--primary); 
+            color: white; 
+            padding: 10px 10%; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        .logout-btn { color: #ffeb3b; text-decoration: none; font-size: 0.9em; border: 1px solid #ffeb3b; padding: 5px 12px; border-radius: 5px; }
+
+        /* Xabarlar maydoni */
+        .messages-container { 
+            flex: 1; 
+            overflow-y: auto; 
+            padding: 20px 15%; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 12px; 
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+        }
+
+        .message { 
+            padding: 8px 12px; 
+            border-radius: 8px; 
+            max-width: 60%; 
+            position: relative; 
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1); 
+        }
+
+        .sent { align-self: flex-end; background: var(--sent); }
+        .received { align-self: flex-start; background: var(--white); }
+        
+        .sender-name { display: block; font-weight: bold; font-size: 0.75em; color: var(--secondary); margin-bottom: 4px; }
+        .chat-img { max-width: 100%; border-radius: 8px; margin: 5px 0; max-height: 400px; display: block; }
+        
+        /* Fayl yuklab olish dizayni */
+        .file-download-box {
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.08);
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2c3e50;
+            margin: 8px 0;
+            border: 1px dashed var(--secondary);
+            transition: 0.3s;
+        }
+
+        .file-download-box:hover {
+            background: rgba(0,0,0,0.15);
+        }
+
+        .file-icon { font-size: 24px; margin-right: 12px; }
+        .file-info { display: flex; flex-direction: column; }
+        .file-name { font-size: 13px; font-weight: bold; word-break: break-all; }
+        .download-text { font-size: 11px; color: var(--primary); font-weight: bold; }
+
+        .msg-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; font-size: 10px; color: #777; }
+        .actions a { text-decoration: none; margin-left: 10px; font-weight: bold; color: #e74c3c; }
+
+        /* Input qismi */
+        .input-area { background: #f0f0f0; padding: 15px 15%; border-top: 1px solid #ddd; }
+        .input-form { display: flex; gap: 12px; align-items: center; background: white; padding: 6px 15px; border-radius: 30px; }
+        .text-input { flex: 1; padding: 10px; border: none; outline: none; font-size: 15px; }
+        
+        #file-input { display: none; }
+        .file-label { cursor: pointer; font-size: 22px; color: #54656f; }
+        .send-btn { background: var(--primary); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+        
+        #file-preview-bar { display: none; padding: 8px 15%; background: #fff3cd; font-size: 13px; border-top: 1px solid #ffeeba; }
+    </style>
+</head>
+<body>
+
+<div class="chat-wrapper">
+    <div class="chat-header">
+        <div>Online Chat: <b>@{{ request.user.username }}</b></div>
+        <a href="{% url 'logout' %}" class="logout-btn">Chiqish</a>
+    </div>
+
+    <div class="messages-container" id="chat-box">
+        {% for msg in chat_messages %}
+            <div class="message {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                <span class="sender-name">@{{ msg.sender.username }}</span>
+                
+                {% if msg.file %}
+                    {% with f_url=msg.file.url|lower %}
+                        {% if ".jpg" in f_url or ".png" in f_url or ".jpeg" in f_url or ".gif" in f_url or ".webp" in f_url %}
+                            <a href="{{ msg.file.url }}" target="_blank">
+                                <img src="{{ msg.file.url }}" class="chat-img" alt="Rasm">
+                            </a>
+                        {% endif %}
+                        
+                        <a href="{{ msg.file.url }}" download class="file-download-box">
+                            <span class="file-icon">💾</span>
+                            <div class="file-info">
+                                <span class="file-name">{{ msg.file.name|slice:"11:" }}</span>
+                                <span class="download-text">Yuklab olish uchun bosing</span>
+                            </div>
+                        </a>
+                    {% endwith %}
+                {% endif %}
+
+                {% if msg.text %}
+                    <div style="word-wrap: break-word; margin-top: 5px;">{{ msg.text }}</div>
+                {% endif %}
+
+                <div class="msg-footer">
+                    <span>{{ msg.timestamp|date:"H:i" }}</span>
+                    {% if msg.sender == request.user %}
+                        <div class="actions">
+                            <a href="{% url 'delete_message' msg.id %}" onclick="return confirm('O\'chirilsinmi?')">O'chirish</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div id="file-preview-bar">
+        📎 Tanlangan fayl: <b id="selected-file-name"></b> 
+        <span onclick="clearFile()" style="color:red; cursor:pointer; margin-left:15px;">[Bekor qilish]</span>
+    </div>
+
+    <div class="input-area">
+        <form class="input-form" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="file-input" class="file-label" title="Fayl qo'shish">📎</label>
+            <input type="file" name="file" id="file-input" onchange="updateFileName(this)">
+
+            <input type="text" name="text" class="text-input" placeholder="Xabar yozing..." autocomplete="off">
+            <button type="submit" class="send-btn">➤</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Chatni doim pastga tushirish
+    const box = document.getElementById("chat-box");
+    box.scrollTop = box.scrollHeight;
+
+    function updateFileName(input) {
+        const bar = document.getElementById('file-preview-bar');
+        const label = document.getElementById('selected-file-name');
+        if (input.files && input.files[0]) {
+            label.innerText = input.files[0].name;
+            bar.style.display = 'block';
+        }
+    }
+
+    function clearFile() {
+        document.getElementById('file-input').value = "";
+        document.getElementById('file-preview-bar').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>

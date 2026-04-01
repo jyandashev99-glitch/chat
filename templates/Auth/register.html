@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Ro'yxatdan o'tish</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #075e54 0%, #128c7e 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .register-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 400px;
+        }
+        .register-card h2 {
+            text-align: center;
+            color: #075e54;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #128c7e;
+            box-shadow: 0 0 5px rgba(18, 140, 126, 0.3);
+        }
+        .btn-reg {
+            width: 100%;
+            padding: 12px;
+            background: #128c7e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .btn-reg:hover {
+            background: #075e54;
+        }
+        .links {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .links a {
+            color: #128c7e;
+            text-decoration: none;
+        }
+        .errorlist {
+            color: red;
+            font-size: 12px;
+            list-style: none;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-card">
+    <h2>Hisob yaratish</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <ul class="errorlist">{{ field.errors }}</ul>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn-reg">Ro'yxatdan o'tish</button>
+    </form>
+    <div class="links">
+        Akkauntingiz bormi? <a href="{% url 'login' %}">Kirish</a>
+    </div>
+</div>
+
+</body>
+</html>

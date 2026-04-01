@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Kirish - Chat App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #128c7e 0%, #075e54 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            width: 380px;
+            text-align: center;
+        }
+        .login-card h2 {
+            color: #075e54;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #128c7e;
+            box-shadow: 0 0 8px rgba(18, 140, 126, 0.2);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #128c7e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .btn-login:hover {
+            background: #075e54;
+            transform: translateY(-2px);
+        }
+        .footer-links {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #777;
+        }
+        .footer-links a {
+            color: #128c7e;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .errorlist {
+            color: #e74c3c;
+            list-style: none;
+            padding: 0;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Xush kelibsiz!</h2>
+    <form method="POST">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="errorlist">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-group">
+            <label>Username</label>
+            {{ form.username }}
+        </div>
+
+        <div class="form-group">
+            <label>Parol</label>
+            {{ form.password }}
+        </div>
+
+        <button type="submit" class="btn-login">Kirish</button>
+    </form>
+    
+    <div class="footer-links">
+        Akkauntingiz yo'qmi? <a href="{% url 'register' %}">Ro'yxatdan o'ting</a>
+    </div>
+</div>
+
+</body>
+</html>

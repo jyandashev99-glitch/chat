@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Tahrirlash | {{ request.user.username }}</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .edit-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+        }
+        h3 { color: #075e54; margin-top: 0; }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            resize: none;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        .save-btn {
+            background: #075e54;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .cancel-btn {
+            color: #666;
+            text-decoration: none;
+            padding: 10px;
+            font-size: 14px;
+        }
+        .save-btn:hover { background: #128c7e; }
+    </style>
+</head>
+<body>
+
+<div class="edit-card">
+    <h3>Xabarni tahrirlash</h3>
+    <form method="POST">
+        {% csrf_token %}
+        <textarea name="text" required autofocus>{{ msg.text }}</textarea>
+        <div class="btn-group">
+            <a href="{% url 'index' %}" class="cancel-btn">Bekor qilish</a>
+            <button type="submit" class="save-btn">Saqlash</button>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>
